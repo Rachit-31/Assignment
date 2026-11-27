@@ -10,6 +10,14 @@ async function findByEmail(email) {
   return rows[0] ?? null
 }
 
+async function findById(id) {
+  const { rows } = await pool.query(
+    `SELECT ${PUBLIC_USER_COLUMNS} FROM users WHERE id = $1 LIMIT 1`,
+    [id],
+  )
+  return rows[0] ?? null
+}
+
 async function createUser({ name, email, passwordHash, role = 'user' }) {
   const { rows } = await pool.query(
     `INSERT INTO users (name, email, password_hash, role)
@@ -20,4 +28,11 @@ async function createUser({ name, email, passwordHash, role = 'user' }) {
   return rows[0]
 }
 
-module.exports = { findByEmail, createUser }
+async function findAll() {
+  const { rows } = await pool.query(
+    `SELECT ${PUBLIC_USER_COLUMNS} FROM users ORDER BY created_at DESC`,
+  )
+  return rows
+}
+
+module.exports = { findByEmail, findById, findAll, createUser }

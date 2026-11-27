@@ -50,4 +50,51 @@ async function signupUser({ name, email, password }) {
   return { user, token }
 }
 
-module.exports = { signupUser }
+/**
+ * Common login for BOTH roles. `role` is 'user' or 'admin' — it selects
+ * which login is being executed; we then verify the account's actual role
+ * matches it. Credentials are checked before the role, and errors are
+ * generic where it avoids revealing account existence.
+ */
+async function login({ email, password, role }) {
+  const normalizedEmail = email.trim().toLowerCase()
+
+  const user = await userRepository.findByEmail(normalizedEmail)
+  if (!user) {
+    throw ApiError.unauthorized('Invalid email or password')
+  }
+
+  const passwordOk = await bcrypt.compare(password, user.password_hash)
+  if (!passwordOk) {
+    throw ApiError.unauthorized('Invalid email or password')
+  }
+
+  // Which login is executed? Require the account to actually have that role.
+  if (user.role !== role) {
+    throw ApiError.forbidden(
+      role === 'admin'
+        ? 'This account is not an admin. Use the user login.'
+        : 'This account is not a regular user. Use the admin login.',
+    )
+  }
+
+  const token = signToken(user)
+  return { user: sanitizeUser(user), token }
+}
+
+// Strip secrets before returning a user.
+function sanitizeUser(user) {
+  // eslint-disable-next-line no-unused-vars
+  const { password_hash, ...safeUser } = user
+  return safeUser
+}
+
+async function getCurrentUser(id) {
+  const user = await userRepository.findById(id)
+  if (!user) {
+    throw ApiError.unauthorized('Authentication required')
+  }
+  return sanitizeUser(user)
+}
+
+module.exports = { signupUser, login, getCurrentUser }

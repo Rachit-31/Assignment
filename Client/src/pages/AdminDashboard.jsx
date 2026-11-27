@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { clearSession } from '../api/authApi.js'
 import StatCard from '../components/StatCard.jsx'
 import StatusBadge from '../components/StatusBadge.jsx'
 import PriorityBadge from '../components/PriorityBadge.jsx'
@@ -167,6 +168,7 @@ export default function AdminDashboard() {
             <span className="hidden text-sm text-slate-500 sm:inline">{ADMIN.name}</span>
             <Link
               to="/admin/login"
+              onClick={clearSession}
               className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
             >
               Log out

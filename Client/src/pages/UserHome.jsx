@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { clearSession } from '../api/authApi.js'
 import StatCard from '../components/StatCard.jsx'
 import CreateTicketForm from '../components/CreateTicketForm.jsx'
 import TicketList from '../components/TicketList.jsx'
@@ -137,6 +138,7 @@ export default function UserHome() {
             </span>
             <Link
               to="/login"
+              onClick={clearSession}
               className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
             >
               Log out
